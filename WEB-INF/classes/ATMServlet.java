@@ -6,58 +6,56 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
 import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.annotation.WebServlet;
 
 @WebServlet("/atm")
 public class ATMServlet extends HttpServlet {
 
-    // Database settings
-    // Render will provide these values using Environment Variables.
-    private static final String URL =
-            System.getenv("DB_URL") != null
+    // Render Environment Variables with Clever Cloud fallbacks
+    private static final String URL = System.getenv("DB_URL") != null
             ? System.getenv("DB_URL")
-            : "jdbc:mysql://localhost:3306/atmdb";
+            : "jdbc:mysql://bzttnuymsl7vn6cdwusl-mysql.services.clever-cloud.com:3306/bzttnuymsl7vn6cdwusl";
 
-    private static final String USER =
-            System.getenv("DB_USER") != null
+    private static final String USER = System.getenv("DB_USER") != null
             ? System.getenv("DB_USER")
-            : "root";
+            : "ux4107g1xff2prre";
 
-    private static final String PASSWORD =
-            System.getenv("DB_PASSWORD") != null
+    private static final String PASSWORD = System.getenv("DB_PASSWORD") != null
             ? System.getenv("DB_PASSWORD")
-            : "";
+            : "YOUR_CLEVER_CLOUD_PASSWORD";
 
-    protected void doGet(HttpServletRequest request,
-                         HttpServletResponse response)
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        doGet(request, response);
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
         response.setContentType("text/html;charset=UTF-8");
-
         PrintWriter out = response.getWriter();
-
         String action = request.getParameter("action");
 
         try {
-
             Class.forName("com.mysql.cj.jdbc.Driver");
-
-            Connection con = DriverManager.getConnection(
-                    URL, USER, PASSWORD
-            );
+            Connection con = DriverManager.getConnection(URL, USER, PASSWORD);
 
             // LOGIN / PIN CHECK
             if ("login".equals(action)) {
-
                 String pin = request.getParameter("pin");
+
+                if (pin != null) {
+                    pin = pin.trim(); // Remove leading/trailing spaces
+                }
 
                 PreparedStatement ps = con.prepareStatement(
                         "SELECT * FROM account WHERE pin = ?"
                 );
-
                 ps.setString(1, pin);
 
                 ResultSet rs = ps.executeQuery();
@@ -74,19 +72,13 @@ public class ATMServlet extends HttpServlet {
 
             // CHECK BALANCE
             else if ("check".equals(action)) {
-
                 PreparedStatement ps = con.prepareStatement(
                         "SELECT balance FROM account WHERE id = 1"
                 );
-
                 ResultSet rs = ps.executeQuery();
 
                 if (rs.next()) {
-
-                    double balance =
-                            rs.getDouble("balance");
-
-                    out.print(balance);
+                    out.print(rs.getDouble("balance"));
                 }
 
                 rs.close();
@@ -95,44 +87,25 @@ public class ATMServlet extends HttpServlet {
 
             // DEPOSIT MONEY
             else if ("deposit".equals(action)) {
-
-                double amount = Double.parseDouble(
-                        request.getParameter("amount")
-                );
+                double amount = Double.parseDouble(request.getParameter("amount"));
 
                 if (amount <= 0) {
-
                     out.print("Invalid amount");
-
                 } else {
-
-                    PreparedStatement ps =
-                            con.prepareStatement(
+                    PreparedStatement ps = con.prepareStatement(
                             "UPDATE account SET balance = balance + ? WHERE id = 1"
                     );
-
                     ps.setDouble(1, amount);
-
                     ps.executeUpdate();
-
                     ps.close();
 
-                    PreparedStatement ps2 =
-                            con.prepareStatement(
+                    PreparedStatement ps2 = con.prepareStatement(
                             "SELECT balance FROM account WHERE id = 1"
                     );
-
                     ResultSet rs = ps2.executeQuery();
 
                     if (rs.next()) {
-
-                        double balance =
-                                rs.getDouble("balance");
-
-                        out.print(
-                                "Deposit successful. Current Balance: Rs."
-                                + balance
-                        );
+                        out.print("Deposit successful. Current Balance: Rs." + rs.getDouble("balance"));
                     }
 
                     rs.close();
@@ -142,87 +115,57 @@ public class ATMServlet extends HttpServlet {
 
             // WITHDRAW MONEY
             else if ("withdraw".equals(action)) {
-
-                double amount = Double.parseDouble(
-                        request.getParameter("amount")
-                );
+                double amount = Double.parseDouble(request.getParameter("amount"));
 
                 if (amount <= 0) {
-
                     out.print("Invalid amount");
-
                 } else {
-
-                    PreparedStatement check =
-                            con.prepareStatement(
+                    PreparedStatement check = con.prepareStatement(
                             "SELECT balance FROM account WHERE id = 1"
                     );
-
                     ResultSet rs = check.executeQuery();
-
                     double balance = 0;
 
                     if (rs.next()) {
-
-                        balance =
-                                rs.getDouble("balance");
+                        balance = rs.getDouble("balance");
                     }
 
                     rs.close();
                     check.close();
 
                     if (amount > balance) {
-
                         out.print("Insufficient Balance");
-
                     } else {
-
-                        PreparedStatement ps =
-                                con.prepareStatement(
+                        PreparedStatement ps = con.prepareStatement(
                                 "UPDATE account SET balance = balance - ? WHERE id = 1"
                         );
-
                         ps.setDouble(1, amount);
-
                         ps.executeUpdate();
-
                         ps.close();
 
-                        double newBalance =
-                                balance - amount;
-
-                        out.print(
-                                "Withdrawal successful. Current Balance: Rs."
-                                + newBalance
-                        );
+                        out.print("Withdrawal successful. Current Balance: Rs." + (balance - amount));
                     }
                 }
             }
 
             // RESET BALANCE TO ZERO
             else if ("reset".equals(action)) {
-
-                PreparedStatement ps =
-                        con.prepareStatement(
+                PreparedStatement ps = con.prepareStatement(
                         "UPDATE account SET balance = 0 WHERE id = 1"
                 );
-
                 ps.executeUpdate();
-
                 ps.close();
 
                 out.print("Account reset successfully. Current Balance: Rs.0");
             }
 
             else {
-
                 out.print("Invalid action");
             }
 
             con.close();
 
         } catch (Exception e) {
-
             out.print("Error: " + e.getMessage());
         }
     }
