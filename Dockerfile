@@ -13,7 +13,8 @@ COPY project2.html /usr/local/tomcat/webapps/ROOT/
 COPY WEB-INF/ /usr/local/tomcat/webapps/ROOT/WEB-INF/
 
 # Copy ATMServlet.java and compile it directly into WEB-INF/classes
-COPY ATMServlet.java /app/
+# Copy ATMServlet.java from WEB-INF/classes and compile it
+COPY WEB-INF/classes/ATMServlet.java /app/
 RUN javac -cp "/usr/local/tomcat/lib/*:/usr/local/tomcat/webapps/ROOT/WEB-INF/lib/*" /app/ATMServlet.java -d /usr/local/tomcat/webapps/ROOT/WEB-INF/classes
 
 EXPOSE 8080
