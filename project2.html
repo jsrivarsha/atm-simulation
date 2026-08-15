@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+    <title>ATM Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: lightgray;
+            text-align: center;
+            padding-top: 50px;
+        }
+
+        .atm-box {
+            background-color: white;
+            width: 400px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px gray;
+        }
+
+        h1 {
+            color: darkblue;
+        }
+
+        button {
+            display: block;
+            width: 250px;
+            padding: 12px;
+            margin: 15px auto;
+            background-color: darkblue;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: blue;
+        }
+
+        #message {
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="atm-box">
+
+    <h1>ATM</h1>
+
+    <h2>Select an Option</h2>
+
+    <button onclick="checkBalance()">
+        Check Balance
+    </button>
+
+    <button onclick="depositMoney()">
+        Deposit Money
+    </button>
+
+    <button onclick="withdrawMoney()">
+        Withdraw Money
+    </button>
+
+    <button onclick="exitATM()">
+        Exit
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+
+let balance = 5000;
+
+
+function checkBalance() {
+
+    document.getElementById("message").innerHTML =
+        "Your Balance is &#8377;" + balance;
+
+}
+
+
+function depositMoney() {
+
+    let amount = prompt("Enter amount to deposit:");
+
+    amount = Number(amount);
+
+    if (amount > 0) {
+
+        balance = balance + amount;
+
+        document.getElementById("message").innerHTML =
+            "&#8377;" + amount + " deposited successfully.<br>" +
+            "Current Balance: &#8377;" + balance;
+
+    } else {
+
+        document.getElementById("message").innerHTML =
+            "Invalid amount.";
+
+    }
+
+}
+
+
+function withdrawMoney() {
+
+    let amount = prompt("Enter amount to withdraw:");
+
+    amount = Number(amount);
+
+    if (amount <= 0) {
+
+        document.getElementById("message").innerHTML =
+            "Invalid amount.";
+
+    }
+
+    else if (amount > balance) {
+
+        document.getElementById("message").innerHTML =
+            "Insufficient Balance.";
+
+    }
+
+    else {
+
+        balance = balance - amount;
+
+        document.getElementById("message").innerHTML =
+            "&#8377;" + amount + " withdrawn successfully.<br>" +
+            "Current Balance: &#8377;" + balance;
+
+    }
+
+}
+
+
+function exitATM() {
+
+    window.location.href = "project.html";
+
+}
+
+</script>
+
+</body>
+</html>

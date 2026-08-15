@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ATM Login</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background-color: lightgray;
+        text-align: center;
+        padding-top: 100px;
+    }
+
+    .login-box {
+        background-color: white;
+        width: 350px;
+        margin: auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0px 0px 10px gray;
+    }
+
+    h1 {
+        color: darkblue;
+    }
+
+    input {
+        width: 220px;
+        padding: 12px;
+        margin: 15px;
+        font-size: 18px;
+        text-align: center;
+    }
+
+    button {
+        width: 250px;
+        padding: 12px;
+        background-color: darkblue;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: blue;
+    }
+
+    #message {
+        font-weight: bold;
+        color: red;
+        margin-top: 15px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <h1>ATM</h1>
+
+    <h2>Enter PIN</h2>
+
+    <input type="password" id="pin" placeholder="Enter PIN">
+
+    <br>
+
+    <button onclick="login()">
+        Login
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+
+function login() {
+
+    let pin = document.getElementById("pin").value;
+
+    if (pin === "") {
+
+        document.getElementById("message").innerHTML =
+            "Please enter your PIN.";
+
+        return;
+    }
+
+    fetch("atm?action=login&pin=" + encodeURIComponent(pin))
+        .then(function(response) {
+            return response.text();
+        })
+        .then(function(data) {
+
+            if (data === "success") {
+
+                window.location.href = "project.html";
+
+            } else {
+
+                document.getElementById("message").innerHTML =
+                    "Invalid PIN. Please try again.";
+
+            }
+
+        })
+        .catch(function(error) {
+
+            document.getElementById("message").innerHTML =
+                "Unable to connect to server.";
+
+        });
+
+}
+
+</script>
+
+</body>
+</html>
